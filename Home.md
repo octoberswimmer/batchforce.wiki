@@ -14,7 +14,7 @@ batchforce upsert --external-id Migrated_From__c -b 10000 ContentVersion \
 '{Title: "Note from " + record.CreatedBy.Name, FirstPublishLocationId: record.WhatId, CreatedById: record.CreatedById, CreatedDate: record.CreatedDate, PathOnClient: "Note from " + record.CreatedBy.Name + ".snote", VersionData: base64(escapeHtml(escapeUnicode(record.Description))), Migrated_From__c: record.Id}'
 ```
 
-### Move Most Field From Most Recent Opportunity to Account
+### Move Field Value From Most Recent Opportunity Up to Account
 
 ```
 $ batchforce update Account -q "SELECT Id, URL__c, Account.URL__c, AccounId FROM Opportunity WHERE URL__c != null AND Account.URL = null ORDER BY AccountId, CreatedDate desc" \
