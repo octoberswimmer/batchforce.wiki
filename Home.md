@@ -1,12 +1,16 @@
 # Examples
 
-### Freeze Users
+### [Freeze Users](https://batchforce.octoberswimmer.com/run?query=SELECT%0A++++++++Id%0AFROM%0A++++++++UserLogin%0AWHERE%0A++++++++UserId+IN+%28%0A++++++++++++++++SELECT%0A++++++++++++++++++++++++Id%0A++++++++++++++++FROM%0A++++++++++++++++++++++++User%0A++++++++++++++++WHERE%0A++++++++++++++++++++++++Profile.Name+IN+%28%27Marketing%27%2C+%27Customer+Support%27%29%0A++++++++%29&expr=%7BId%3A+record.Id%2C+IsFrozen%3A+true%7D&object=UserLogin&jobType=1&inputType=1)
+
+Freeze all users with specific profiles by updating `UserLogin` records.
 
 ```
 $ batchforce update UserLogin -q "SELECT Id FROM UserLogin WHERE UserId IN (SELECT Id FROM User WHERE Profile.Name IN ('Marketing', 'Customer Support'))" '{Id: record.Id, IsFrozen: true}'
 ```
 
-### Create Notes from Tasks
+### [Create Notes from Tasks](https://batchforce.octoberswimmer.com/run?query=SELECT%0A++++++++Id%2C%0A++++++++Description%2C%0A++++++++CreatedDate%2C%0A++++++++WhatId%2C%0A++++++++CreatedBy.Name%2C%0A++++++++CreatedById%0AFROM%0A++++++++Task%0AWHERE%0A++++++++Subject+%3D+%27Note%27+AND%0A++++++++What.Type+%3D+%27Inquiry__c%27+AND%0A++++++++What.RecordType.DeveloperName+%3D+%27Standard%27+AND%0A++++++++IsDeleted+%3D+false%0AORDER+BY%0A++++++++CreatedDate+DESC%0A&expr=%7BTitle%3A+%22Note+from+%22+%2B+record.CreatedBy.Name%2C+FirstPublishLocationId%3A+record.WhatId%2C+CreatedById%3A+record.CreatedById%2C+CreatedDate%3A+record.CreatedDate%2C+PathOnClient%3A+%22Note+from+%22+%2B+record.CreatedBy.Name+%2B+%22.snote%22%2C+VersionData%3A+base64%28escapeHtml%28escapeUnicode%28record.Description%29%29%29%2C+Migrated_From__c%3A+record.Id%7D&object=ContentVersion&jobType=3&inputType=1&externalId=Migrated_From__c)
+
+Create new Notes from Tasks linked to specific SObject records by upserting `ContentVersion` records.
 
 ```
 batchforce upsert --external-id Migrated_From__c -b 10000 ContentVersion \
@@ -14,9 +18,12 @@ batchforce upsert --external-id Migrated_From__c -b 10000 ContentVersion \
 '{Title: "Note from " + record.CreatedBy.Name, FirstPublishLocationId: record.WhatId, CreatedById: record.CreatedById, CreatedDate: record.CreatedDate, PathOnClient: "Note from " + record.CreatedBy.Name + ".snote", VersionData: base64(escapeHtml(escapeUnicode(record.Description))), Migrated_From__c: record.Id}'
 ```
 
-### Move Field Value From Most Recent Opportunity Up to Account
+### [Move Field Value From Most Recent Opportunity Up to Account](https://batchforce.octoberswimmer.com/run?query=SELECT%0A++++++++Id%2C%0A++++++++URL__c%2C%0A++++++++Account.URL__c%2C%0A++++++++AccountId%0AFROM%0A++++++++Opportunity%0AWHERE%0A++++++++URL__c+%21%3D+null+AND%0A++++++++Account.URL+%3D+null%0AORDER+BY%0A++++++++AccountId%2C%0A++++++++CreatedDate+DESC&expr=incr%28record.AccountId%29+%3E+1+%3F+nil+%3A+%7BId%3A+record.AccountId%2C+URL__c%3A+record.URL__c%7D&object=Account&jobType=1&inputType=1)
+
+
+Get the value of a field from the most recent Opportunity for an Account and copy it up to the parent Account record.
 
 ```
-$ batchforce update Account -q "SELECT Id, URL__c, Account.URL__c, AccounId FROM Opportunity WHERE URL__c != null AND Account.URL = null ORDER BY AccountId, CreatedDate desc" \
+$ batchforce update Account -q "SELECT Id, URL__c, Account.URL__c, AccountId FROM Opportunity WHERE URL__c != null AND Account.URL = null ORDER BY AccountId, CreatedDate desc" \
 'incr(record.AccountId) > 1 ? nil : {Id: record.AccountId, URL__c: record.URL__c}'
 ```
