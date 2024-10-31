@@ -27,3 +27,11 @@ Get the value of a field from the most recent Opportunity for an Account and cop
 $ batchforce update Account -q "SELECT Id, URL__c, Account.URL__c, AccountId FROM Opportunity WHERE URL__c != null AND Account.URL = null ORDER BY AccountId, CreatedDate desc" \
 'incr(record.AccountId) > 1 ? nil : {Id: record.AccountId, URL__c: record.URL__c}'
 ```
+
+### Move Users to New Role
+
+```
+batchforce update User --context "Id newRoleId = [SELECT Id FROM UserRole WHERE DeveloperName = 'New_Role'].Id;" \
+  -q "SELECT Id FROM User WHERE UserRole.DeveloperName = 'Old_Role'" \
+  '{Id: record.Id, UserRoleId: apex.newRoleId}'
+```
