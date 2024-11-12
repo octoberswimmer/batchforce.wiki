@@ -31,7 +31,18 @@ $ batchforce update Account -q "SELECT Id, URL__c, Account.URL__c, AccountId FRO
 ### Move Users to New Role
 
 ```
-batchforce update User --context "Id newRoleId = [SELECT Id FROM UserRole WHERE DeveloperName = 'New_Role'].Id;" \
+$ batchforce update User --context "Id newRoleId = [SELECT Id FROM UserRole WHERE DeveloperName = 'New_Role'].Id;" \
   -q "SELECT Id FROM User WHERE UserRole.DeveloperName = 'Old_Role'" \
   '{Id: record.Id, UserRoleId: apex.newRoleId}'
+```
+
+### Store Formatted Time Values
+
+Format `CreatedDate` in custom fields for Day of Week (e.g. "01-Mon") and Hour Created using a user-agnostic Timezone.
+
+```
+$ batchforce update Lead -q "SELECT Id, CreatedDate, Division__r.Time_Zone__c FROM Lead WHERE Created_Day__c = null" \
+ 'let t = date(record.CreatedDate, "2006-01-02T15:04:05.000-0700").In(timezone(record.Division__r.Time_Zone__c));
+  let day = "0" + string(int(t.Weekday()) + 1) + "-" + t.Format("Mon");
+  {Id: record.Id, Created_Day__c: day, Created_Hour__c: a.Format("15")}'
 ```
