@@ -46,3 +46,13 @@ $ batchforce update Lead -q "SELECT Id, CreatedDate, Division__r.Time_Zone__c FR
   let day = "0" + string(int(t.Weekday()) + 1) + "-" + t.Format("Mon");
   {Id: record.Id, Created_Day__c: day, Created_Hour__c: a.Format("15")}'
 ```
+
+### Populate Field From History
+
+Set a custom `Closed_By__c` field to the User who most recently updated the Stage of an Opportunity to "Closed Lost".
+
+```
+$ batchforce update Opportunity \
+  -q "SELECT Id, (SELECT CreatedById, NewValue FROM Histories WHERE Field = 'StageName' ORDER BY CreatedDate DESC) from Opportunity WHERE StageName = 'Closed Lost'" \
+  'let history = record.Histories ?? []; let update = filter(history, #.NewValue == "Closed Lost") | first(); update == nil ? nil : {Id: record.Id, Closed_By__c: update.CreatedById}'
+```
