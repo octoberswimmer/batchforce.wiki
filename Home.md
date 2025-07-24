@@ -28,7 +28,7 @@ $ batchforce update Account -q "SELECT Id, URL__c, Account.URL__c, AccountId FRO
 'incr(record.AccountId) > 1 ? nil : {Id: record.AccountId, URL__c: record.URL__c}'
 ```
 
-### Move Users to New Role
+### [Move Users to New Role](https://batchforce.octoberswimmer.com/run?context=Id+newRoleId+%3D+%5BSELECT+Id+FROM+UserRole+WHERE+DeveloperName+%3D+%27New_Role%27%5D.Id%3B&expr=%7BId%3A+record.Id%2C+UserRoleId%3A+apex.newRoleId%7D&inputType=1&jobType=1&object=User&query=SELECT+Id+FROM+User+WHERE+UserRole.DeveloperName+%3D+%27Old_Role%27&contextCollapsed=false)
 
 ```
 $ batchforce update User --context "Id newRoleId = [SELECT Id FROM UserRole WHERE DeveloperName = 'New_Role'].Id;" \
