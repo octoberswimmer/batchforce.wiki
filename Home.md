@@ -38,6 +38,42 @@ $ batchforce update User --context "Id newRoleId = [SELECT Id FROM UserRole WHER
   '{Id: record.Id, UserRoleId: apex.newRoleId}'
 ```
 
+### [Migrate Attachments to Files (ContentDocuments)](https://batchforce.octoberswimmer.com/run?expr=let+types+%3D+%7B%0A++%22application%2Fpdf%22+%3A+%22PDF%22%2C%0A++%22application%2Fmsword%22+%3A+%22DOC%22%2C%0A++%22application%2Fvnd.openxmlformats-officedocument.wordprocessingml.document%22+%3A+%22DOCX%22%2C%0A++%22application%2Fvnd.ms-excel%22+%3A+%22XLS%22%2C%0A++%22application%2Fvnd.openxmlformats-officedocument.spreadsheetml.sheet%22+%3A+%22XLSX%22%2C%0A++%22application%2Fvnd.ms-powerpoint%22+%3A+%22PPT%22%2C%0A++%22application%2Fvnd.openxmlformats-officedocument.presentationml.presentation%22+%3A+%22PPTX%22%2C%0A++%22text%2Fplain%22+%3A+%22TXT%22%2C%0A++%22text%2Fcsv%22+%3A+%22CSV%22%2C%0A++%22text%2Fhtml%22+%3A+%22HTML%22%2C%0A++%22application%2Fxml%22+%3A+%22XML%22%2C%0A++%22text%2Fxml%22+%3A+%22XML%22%2C%0A++%22application%2Fjson%22+%3A+%22JSON%22%2C%0A++%22image%2Fjpeg%22+%3A+%22JPG%22%2C%0A++%22image%2Fpng%22+%3A+%22PNG%22%2C%0A++%22image%2Fgif%22+%3A+%22GIF%22%2C%0A++%22image%2Ftiff%22+%3A+%22TIF%22%2C%0A++%22audio%2Fmpeg%22+%3A+%22MP3%22%2C%0A++%22video%2Fmp4%22+%3A+%22MP4%22%2C%0A++%22application%2Fzip%22+%3A+%22ZIP%22%0A%7D%3B%0A%7B%0A++Title%3A+record.Name%2C%0A++Description%3A+record.Description%2C%0A++FirstPublishLocationId%3A+record.ParentId%2C%0A++PathOnClient%3A+%22Attachment.%22+%2B+types%5Brecord.ContentType%5D+%3F%3F+%22unknown%22%2C%0A++VersionData%3A+base64%28fetch%28%22%2Fservices%2Fdata%2Fv64.0%2Fsobjects%2FAttachment%2F%22+%2B+record.Id+%2B+%22%2FBody%22%29%29%0A%7D&inputType=1&jobType=2&object=ContentVersion&query=SELECT+ContentType%2C+Description%2C+Name%2C+Id%2C+ParentId+FROM+Attachment+LIMIT+400000&context=&batchSize=10000)
+
+_Note that there's a limit on the number ContentVersion records that can be created per day.  The maximum it can be increased to by opening a case with Salesforce is 500,000._
+
+```
+$ batchforce insert ContentVersion -q "SELECT ContentType, Description, Name, Id, ParentId FROM Attachment LIMIT 400000" 'let types = {
+  "application/pdf" : "PDF",
+  "application/msword" : "DOC",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "DOCX",
+  "application/vnd.ms-excel" : "XLS",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "XLSX",
+  "application/vnd.ms-powerpoint" : "PPT",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation" : "PPTX",
+  "text/plain" : "TXT",
+  "text/csv" : "CSV",
+  "text/html" : "HTML",
+  "application/xml" : "XML",
+  "text/xml" : "XML",
+  "application/json" : "JSON",
+  "image/jpeg" : "JPG",
+  "image/png" : "PNG",
+  "image/gif" : "GIF",
+  "image/tiff" : "TIF",
+  "audio/mpeg" : "MP3",
+  "video/mp4" : "MP4",
+  "application/zip" : "ZIP"
+}; 
+{
+  Title: record.Name,
+  Description: record.Description,
+  FirstPublishLocationId: record.ParentId,
+  PathOnClient: "Attachment." + types[record.ContentType] ?? "unknown",
+  VersionData: base64(fetch("/services/data/v64.0/sobjects/Attachment/" + record.Id + "/Body"))
+}'
+```
+
 ### Store Formatted Time Values
 
 Format `CreatedDate` in custom fields for Day of Week (e.g. "01-Mon") and Hour Created using a user-agnostic Timezone.
